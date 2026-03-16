@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>EncargosVen</title>
+
+<style>
+
+body{
+font-family: Arial;
+margin:0;
+background-image:url("");
+background-size:cover;
+background-attachment:fixed;
+color:white;
+}
+
+header{
+background:rgba(0,0,0,0.7);
+padding:20px;
+text-align:center;
+font-size:30px;
+}
+
+.catalogo{
+display:grid;
+grid-template-columns: repeat(4,1fr);
+gap:20px;
+padding:30px;
+}
+
+.producto{
+background:rgba(0,0,0,0.7);
+padding:15px;
+border-radius:10px;
+text-align:center;
+}
+
+.producto img{
+width:100%;
+border-radius:5px;
+}
+
+button{
+background:#28a745;
+border:none;
+color:white;
+padding:10px;
+border-radius:5px;
+cursor:pointer;
+}
+
+button:hover{
+background:#1e7e34;
+}
+
+.carrito{
+position:fixed;
+right:0;
+top:0;
+background:rgba(0,0,0,0.9);
+padding:20px;
+width:250px;
+height:100%;
+overflow:auto;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>Mi Tienda Online</header>
+
+<div class="catalogo" id="catalogo"></div>
+
+<div class="carrito">
+<h2>Carrito</h2>
+<ul id="listaCarrito"></ul>
+<h3>Total: $<span id="total">0</span></h3>
+</div>
+
+<script>
+
+let productos = [
+{nombre:"adobo", precio:14500, img:"https://elrincondelaabuelavenezolana.com/wp-content/uploads/2018/03/adobo-la-comadre-el-rincon-de-la-abuela-venezolana.jpg"},
+{nombre:"harina de trigo", precio:8500, img:"https://http2.mlstatic.com/D_NQ_NP_919295-MCO104888302055_012026-O.webp"},
+{nombre:"harina pan de cachapa", precio:13000, img:"https://ve.allofpan.com/wp-content/uploads/2023/08/Group-314.png"},
+{nombre:"Maizena", precio:10000, img:"https://alfonzorivas.com/wp-content/uploads/2024/06/maizina200-2-768x768.webp"},
+{nombre:"sobre de maiz ", precio:8000, img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ5Ec5naRHBV9qYK1cpQOdGrVLYxiywc_JxaA&s"},
+{nombre:"sobre de tocineta", precio:9500, img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRemnYd5p2nCz3YbTFS74BxU5ylJnNX9GSzpA&s"},
+{nombre:"sobre de queso", precio:8000, img:"https://superfreshmarket.com.ve/wp-content/uploads/2025/06/MEZCLA-PARA-SALSA-FRITZ-SQUESO-CHEDDAR-45GR.jpg"},
+{nombre:"queso de año", precio:20000, img:"https://http2.mlstatic.com/D_NQ_NP_868252-MCO71208134029_082023-O.webp"},
+{nombre:"diablito grande", precio:14000, img:"https://http2.mlstatic.com/D_NQ_NP_716878-MCO31002242120_062019-O.webp"},
+{nombre:"diablito pequeño", precio:10000, img:"https://http2.mlstatic.com/D_NQ_NP_716878-MCO31002242120_062019-O.webp"},
+{nombre:"sardina en lata", precio:8500, img:"https://http2.mlstatic.com/D_NQ_NP_632118-MCO104151961114_012026-O.webp"},
+{nombre:"pepitonas", precio:14000, img:"https://http2.mlstatic.com/D_NQ_NP_668373-MCO74729574870_032024-O.webp"},
+{nombre:"salsa china grande", precio:12000, img:"https://http2.mlstatic.com/D_NQ_NP_906527-MCO71549576571_092023-O.webp"},
+{nombre:"salsa china pequeña", precio:17000, img:"https://http2.mlstatic.com/D_NQ_NP_906527-MCO71549576571_092023-O.webp"},
+{nombre:"salsa tomate pampero pequeña", precio:9500, img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRfToyE8RA16YJH5yrg-n-geISgruvObppZLA&s"},
+{nombre:"salsa tomate pampero grande", precio:13500, img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRfToyE8RA16YJH5yrg-n-geISgruvObppZLA&s"},
+{nombre:"salsa de tomate heinz", precio:14000, img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRfToyE8RA16YJH5yrg-n-geISgruvObppZLA&s"},
+{nombre:"mantequilla mavesa 1kg", precio:26000, img:"https://http2.mlstatic.com/D_NQ_NP_925827-MCO69303266751_052023-O.webp"},
+{nombre:"mantequilla mavesa 500gr", precio:20000, img:"https://http2.mlstatic.com/D_NQ_NP_925827-MCO69303266751_052023-O.webp"},
+{nombre:"mantequilla mavesa 250gr", precio:12000, img:"https://http2.mlstatic.com/D_NQ_NP_925827-MCO69303266751_052023-O.webp"},
+{nombre:"rikesa liquida", precio:23000, img:"https://egb2c.cl94ncbhsi-excelsior1-p1-public.model-t.cc.commerce.ondemand.com//medias/300Wx300H-1200-baseFormat-1200-baseFormat-10035392-12-10035392?context=bWFzdGVyfGltYWdlc3w3MDU4NHxpbWFnZS9qcGVnfGFHTTRMMmhpTUM4eE1qVXhNVEUxTkRRd05UUXdOaTh6TURCWGVETXdNRWhmTVRJd01GOWlZWE5sUm05eWJXRjBYekV5TURCZlltRnpaVVp2Y20xaGRGOHhNREF6TlRNNU1pMHhNbDh4TURBek5UTTVNZ3w4YjAxMjg2YzBmMTUwNzc5NmUwZGEwY2EzNWU4NTY4OGY1ZmNkNGRjZjY0MDZmNTVmZTQ2OWJkZWY3MWZkNWVk"},
+{nombre:"rikesa grande", precio:24000, img:"https://http2.mlstatic.com/D_Q_NP_2X_719957-MCO93400159153_092025-P.webp"},
+{nombre:"rikesa pequeña", precio:17000, img:"https://http2.mlstatic.com/D_Q_NP_2X_719957-MCO93400159153_092025-P.webp"},
+{nombre:"mayonesa 910gr", precio:38000, img:"https://http2.mlstatic.com/D_Q_NP_753804-MLA99339434422_112025-O.webp"},
+{nombre:"mayonesa 445gr", precio:22000, img:"https://http2.mlstatic.com/D_Q_NP_753804-MLA99339434422_112025-O.webp"},
+{nombre:"mayonesa 175gr", precio:13000, img:"https://http2.mlstatic.com/D_Q_NP_753804-MLA99339434422_112025-O.webp"},
+{nombre:"mayonesa kraft mediana", precio:23000, img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRamIuKYfwHylemyroc8WFSM1vvYGxbsBZhlA&s"},
+{nombre:"mayonesa kraft pequeña", precio:13000, img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRamIuKYfwHylemyroc8WFSM1vvYGxbsBZhlA&s"},
+{nombre:"anis", precio:40000, img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT5Tio3pl6vrwrrwZb2rWFF4-XDXg7bLrpDNA&s"},
+{nombre:"vodka glacial", precio:25000, img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRZ5ZpapQ5PD6B2PBU0RkyNhMvf1WkIXQcIdA&s"},
+{nombre:"chemineaud", precio:35000, img:"https://http2.mlstatic.com/D_NQ_NP_889448-MCO71479262942_092023-O.webp"},
+{nombre:"canelita", precio:35000, img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS6vn3yBHF6qE5ZuO3HFB4wc8ylsTHfO9LR0w&s"},
+{nombre:"cacique", precio:60000, img:"https://exitocol.vtexassets.com/arquivos/ids/32369763/Ron-Anejo-CACIQUE-750-ml-3214848_a.jpg?v=639053943086900000"},
+{nombre:"santa teresa", precio:55000, img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQBHU-FRbuVoeIOqIl0FDMFqRQnO7j-9lxn_w&s"},
+{nombre:"leche en polvo la campiña", precio:19000, img:"https://assets.tuzonamarket.com/images/producto/OlA2QVeD2V.jpg"},
+{nombre:"rica chicha", precio:21000, img:"https://sigo.com.ve/images/thumbs/0004115_chicha-en-polvo-rica-chicha-162-gr_450.jpeg"},
+{nombre:"toddy 100gr", precio:10000, img:"https://m.media-amazon.com/images/I/61sjUtA5XfL._AC_SL1000__.jpg"},
+{nombre:"toddy 400gr", precio:24500, img:"https://m.media-amazon.com/images/I/61sjUtA5XfL._AC_SL1000__.jpg"},
+{nombre:"toddy 200gr", precio:17500, img:"https://m.media-amazon.com/images/I/61sjUtA5XfL._AC_SL1000__.jpg"},
+{nombre:"ovomaltina ", precio:7000, img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTblMsgjbbQlbnm4EQHvSCGC4S6DED8I5h2RQ&s"},
+{nombre:"CriCri", precio:6000, img:"https://http2.mlstatic.com/D_NQ_NP_756563-MCO75235148195_032024-O.webp"},
+{nombre:"Galak", precio:6000, img:"https://product-images.farmatodo.com/SotkoLioepqZiSvMoqB5ic0EOqDB-M4jScmO3kfAoMgfZs_Cxn-NiDfTWSCdxH8_N7QdSpfQLhucM-4llA7oWivLzRb-zxje5fbXb0uYBJvjLes=s360"},
+{nombre:"savoy", precio:6000, img:"https://http2.mlstatic.com/D_NQ_NP_648637-MCO71242978899_082023-O.webp"},
+{nombre:"rikit", precio:6000, img:"https://http2.mlstatic.com/D_NQ_NP_740810-MCO54074530088_022023-O.webp"},
+{nombre:"cerelac 400gr", precio:30000, img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSfFvD3sW0xSXQRlRO88p5DjJBCWrqm8KOrKQ&s"},
+{nombre:"fororo 900gr", precio:13000, img:"https://http2.mlstatic.com/D_NQ_NP_989911-MCO87078913759_072025-O.webp"},
+{nombre:"fororo 450gr", precio:8500, img:"https://http2.mlstatic.com/D_NQ_NP_989911-MCO87078913759_072025-O.webp"},
+{nombre:"palitos de chocolate", precio:3000, img:"https://http2.mlstatic.com/D_NQ_NP_627372-MCO75596426684_042024-O.webp"},
+{nombre:"samba pequeña", precio:5000, img:"https://images-cdn.ubuy.com.sa/635a72f17db0304cb803da12-2-samba-chocolate-savoy-amp-2.jpg"},
+{nombre:"samba grande ", precio:3500, img:"https://images-cdn.ubuy.com.sa/635a72f17db0304cb803da12-2-samba-chocolate-savoy-amp-2.jpg"},
+{nombre:"galleta susy", precio:6000, img:"https://antojoscriollos.com/cdn/shop/products/Galleta-Susy.jpg?v=1526714399"},
+{nombre:"charmy", precio:9000, img:"https://gsi-food.com/wp-content/uploads/2017/02/gsi-charmy-vainilla.jpg"},
+{nombre:"galleta marilu ", precio:12000, img:"https://http2.mlstatic.com/D_NQ_NP_667041-MCO75092370422_032024-O.webp"},
+{nombre:"pirulint tarro", precio:23000, img:"https://olimpica.vtexassets.com/arquivos/ids/612956/7591675010508.jpg?v=637626516631570000"},
+{nombre:"pirulin pequeño", precio:3500, img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTuhf_ZdASCrkvG-2cf1AF-q-gp3n8LNyh-wA&s"},
+{nombre:"galleta katy", precio:3000, img:"https://assets.tuzonamarket.com/images/producto/b_SiapS5b_.jpg"},
+{nombre:"toronto", precio:3000, img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQfsaov5TAOS8GB0BPsYFu6bPNu2flnezmypg&s"},
+{nombre:"ovomaltina grande", precio:30000, img:"https://saboresmarket.com/cdn/shop/files/ConvertOut-Resized-SaboresMarketProducto_21_1_1024x1024.jpg?v=1719241229"},
+{nombre:"malta ", precio:16000, img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTH9FOMUTXN_zy5rOHBYI564jXCB45UZt85mQ&s"},
+{nombre:"galletas tip-top", precio:5000, img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR9-kf96HErKMce78bCWkOibCEmupdhCxblZg&s"}
+];
+
+let total = 0;
+
+function mostrarProductos(){
+
+let catalogo = document.getElementById("catalogo");
+
+productos.forEach((producto,index)=>{
+
+catalogo.innerHTML += `
+<div class="producto">
+<img src="${producto.img}">
+<h3>${producto.nombre}</h3>
+<p>$${producto.precio}</p>
+<button onclick="agregarCarrito(${index})">Añadir al carrito</button>
+</div>
+`;
+
+});
+
+}
+
+function agregarCarrito(index){
+
+let lista = document.getElementById("listaCarrito");
+
+let item = document.createElement("li");
+item.textContent = productos[index].nombre + " - $" + productos[index].precio;
+
+lista.appendChild(item);
+
+total += productos[index].precio;
+
+document.getElementById("total").textContent = total;
+
+}
+
+mostrarProductos();
+
+</script>
+
+</body>
+</html>
